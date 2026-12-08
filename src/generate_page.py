@@ -12,7 +12,7 @@ def extract_title(markdown):
 
     raise Exception("none of these bitches give h1 head")
 
-def generate_page(from_path, template_path, dest_path):
+def generate_page(from_path, template_path, dest_path, basepath):
     
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
@@ -30,6 +30,9 @@ def generate_page(from_path, template_path, dest_path):
 
     titled_bitch = str.replace(template_contents, "{{ Title }}", page_title)
     complete_bitch = str.replace(titled_bitch, "{{ Content }}", html_daddy)
+
+    complete_bitch = str.replace(complete_bitch, 'href="/', f'href="{basepath}')
+    complete_bitch = str.replace(complete_bitch, 'src="/', f'src="{basepath}')
     
     directory = os.path.dirname(dest_path)
     os.makedirs(directory, exist_ok=True)
@@ -39,7 +42,7 @@ def generate_page(from_path, template_path, dest_path):
 
 
 
-def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path, basepath):
 
     all_shit = os.listdir(dir_path_content)
 
@@ -48,7 +51,7 @@ def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
 
         if os.path.isdir(bitch_path):
             new_destiny_path = os.path.join(dest_dir_path, bitch)
-            generate_pages_recursive(bitch_path, template_path, new_destiny_path)
+            generate_pages_recursive(bitch_path, template_path, new_destiny_path, basepath)
 
         else:
             if bitch_path.endswith(".md"):
@@ -56,7 +59,7 @@ def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
                 print(f'new bitch is {new_bitch}')
                 new_dest_path_final = os.path.join(dest_dir_path, new_bitch)
                 print(f"new dest path final is {new_dest_path_final}")
-                generate_page(bitch_path, template_path, new_dest_path_final)
+                generate_page(bitch_path, template_path, new_dest_path_final, basepath)
 
             else:
                 pass
